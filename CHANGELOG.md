@@ -1,3 +1,10 @@
+## [2.1.3](https://github.com/LiquidLogicLabs/git-action-tag-info/compare/v2.1.2...v2.1.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **semver:** rank a three-part tag above the floating tag it equals ([5ffefaf](https://github.com/LiquidLogicLabs/git-action-tag-info/commit/5ffefafc13de40cccbfa3e5a1d74e31469e8c568))
+* **semver:** read a bare two-part version (2026.2) as patch 0 ([901bc07](https://github.com/LiquidLogicLabs/git-action-tag-info/commit/901bc0789618b65765fdc02d4ca1bb0fe4aa9b51))
 ## [2.1.2](https://github.com/LiquidLogicLabs/git-action-tag-info/compare/v2.1.1...v2.1.2) (2026-11-27)
 
 

@@ -200,6 +200,13 @@ describe('semver', () => {
       expect(sortTagsBySemver(['2026.2', '2026.2.1'])[0]).toBe('2026.2.1');
     });
 
+    it('should rank a three-part tag above the floating two-part tag it equals', () => {
+      // Floating tags like v2.2 point at v2.2.0 right after a release; the
+      // moving tag must never be returned as latest, whatever the input order.
+      expect(sortTagsBySemver(['v2.2', 'v2.2.0', 'v2.1.2'])[0]).toBe('v2.2.0');
+      expect(sortTagsBySemver(['v2.2.0', 'v2.2', 'v2.1.2'])[0]).toBe('v2.2.0');
+    });
+
     it('should handle v-prefixed tags', () => {
       const tags = ['v1.0.0', 'v2.0.0', 'v1.5.0'];
       const sorted = sortTagsBySemver(tags);

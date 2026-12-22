@@ -37030,7 +37030,15 @@ function sortTagsBySemver(tags) {
         if (comparison !== 0) {
             return comparison;
         }
-        // If semver comparison is equal, maintain original order
+        // A floating tag (v2.2) reads the same as the release it points at
+        // (v2.2.0); the full three-part tag must win so `latest` never resolves
+        // to a moving tag.
+        const aTwoPart = TWO_PART_REGEX.test(a);
+        const bTwoPart = TWO_PART_REGEX.test(b);
+        if (aTwoPart !== bTwoPart) {
+            return aTwoPart ? 1 : -1;
+        }
+        // Otherwise maintain original order
         return 0;
     });
 }

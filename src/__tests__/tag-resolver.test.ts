@@ -255,6 +255,20 @@ describe('tag-resolver', () => {
         expect(latest).toBe('2.0.0');
       });
 
+      it('should pick a newer two-part release over an older three-part one', async () => {
+        const mockAPI = createMockPlatformAPI({
+          getAllReleases: jest.fn().mockResolvedValue([
+            { name: '2026.2', date: '2026-04-26' },
+            { name: '2026.1', date: '2026-02-01' },
+            { name: '2025.1.1', date: '2025-06-01' },
+            { name: '2021.3.1', date: '2021-05-01' },
+          ]),
+        });
+
+        const latest = await resolveLatestTag(mockAPI, undefined, 'release');
+        expect(latest).toBe('2026.2');
+      });
+
       it('should throw error when no releases found', async () => {
         const mockAPI = createMockPlatformAPI({
           getAllReleases: jest.fn().mockResolvedValue([]),

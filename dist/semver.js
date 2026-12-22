@@ -12,6 +12,12 @@ exports.sortTagsBySemver = sortTagsBySemver;
  */
 const SEMVER_REGEX = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?$/;
 /**
+ * A bare two-part version (2026.2), read as patch 0. Only bare: a two-part
+ * version with a name prefix (n8n@2.39) or a suffix (3.23-bae0df8a-ls3) is
+ * often a moving or build tag, so those stay non-semver.
+ */
+const TWO_PART_REGEX = /^v?(\d+)\.(\d+)$/i;
+/**
  * Characters that separate a name from its version in a namespaced tag.
  * Restricted to what git permits in a ref name, so ':' is absent.
  */
@@ -34,7 +40,7 @@ function parseVersionCore(candidate) {
 }
 /**
  * Parse semantic version from tag name
- * Supports formats like: v1.2.3, 1.2.3, v1.2.3-alpha, 1.2.3-beta.1
+ * Supports formats like: v1.2.3, 1.2.3, v1.2.3-alpha, 1.2.3-beta.1, and bare 2026.2 (as 2026.2.0)
  *
  * Also handles namespaced tags, where the version carries a name prefix:
  * n8n@2.39.9, pkg/1.2.3, release-1.2.3. Monorepos and projects that tag from
@@ -48,6 +54,10 @@ function parseSemver(tagName) {
     const direct = parseVersionCore(tagName);
     if (direct) {
         return direct;
+    }
+    const twoPart = tagName.match(TWO_PART_REGEX);
+    if (twoPart) {
+        return { major: parseInt(twoPart[1], 10), minor: parseInt(twoPart[2], 10), patch: 0 };
     }
     // Walk separators right-to-left so the longest prefix is tried first, but
     // keep going when the tail alone is not a version: 'foo-1.2.3-alpha' must

@@ -58,7 +58,6 @@ describe('semver', () => {
 
     it('should return null for invalid semver', () => {
       expect(parseSemver('not-a-version')).toBeNull();
-      expect(parseSemver('1.2')).toBeNull();
       expect(parseSemver('1')).toBeNull();
       expect(parseSemver('v1')).toBeNull();
       expect(parseSemver('latest')).toBeNull();
@@ -116,6 +115,19 @@ describe('semver', () => {
       });
     });
 
+    it('should read a bare two-part version as patch 0', () => {
+      // automx2 releases 2026.2 after 2025.1.1; ignoring two-part versions made
+      // `latest` resolve to the older three-part one (l3io/automx2, 2026-12-10).
+      expect(parseSemver('2026.2')).toEqual({ major: 2026, minor: 2, patch: 0 });
+      expect(parseSemver('v1.2')).toEqual({ major: 1, minor: 2, patch: 0 });
+    });
+
+    it('should not read a two-part version with a prefix or suffix', () => {
+      expect(parseSemver('n8n@2.39')).toBeNull();
+      expect(parseSemver('3.23-bae0df8a-ls3')).toBeNull();
+      expect(parseSemver('1.2-rc.1')).toBeNull();
+    });
+
     it('should still reject moving and non-version tags', () => {
       // These are exactly the tags n8n publishes alongside its versioned ones;
       // if any of them parsed, `latest` could resolve to a moving target.
@@ -138,7 +150,7 @@ describe('semver', () => {
 
     it('should return false for invalid semver', () => {
       expect(isSemver('not-a-version')).toBe(false);
-      expect(isSemver('1.2')).toBe(false);
+      expect(isSemver('1.2.x')).toBe(false);
       expect(isSemver('latest')).toBe(false);
     });
   });
@@ -181,6 +193,11 @@ describe('semver', () => {
       const tags = ['1.0.0', '2.0.0', '1.5.0', '1.2.3'];
       const sorted = sortTagsBySemver(tags);
       expect(sorted).toEqual(['2.0.0', '1.5.0', '1.2.3', '1.0.0']);
+    });
+
+    it('should order two-part versions among three-part ones', () => {
+      expect(sortTagsBySemver(['2021.3.1', '2025.1.1', '2026.2', '2026.1', '2025.1'])[0]).toBe('2026.2');
+      expect(sortTagsBySemver(['2026.2', '2026.2.1'])[0]).toBe('2026.2.1');
     });
 
     it('should handle v-prefixed tags', () => {
